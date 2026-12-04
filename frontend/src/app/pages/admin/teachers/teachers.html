@@ -1,0 +1,149 @@
+<main class="page">
+  <div class="page-head">
+    <div class="page-head__main">
+      <h1>Teachers</h1>
+    </div>
+    <div class="page-head__aside">
+      <button type="button" class="button" (click)="openCreate()">
+        <span class="material-icons-outlined icon" aria-hidden="true">add</span>
+        Add teacher
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="loading">
+      <span class="material-icons-outlined icon" aria-hidden="true">progress_activity</span>
+      Loading
+    </p>
+  } @else if (teachers().length === 0) {
+    <div class="empty">
+      <span class="material-icons-outlined empty__icon" aria-hidden="true">person_off</span>
+      <p class="empty__title">No teachers</p>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Modules</th>
+            <th scope="col" aria-label="Actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (teacher of teachers(); track teacher.id) {
+            <tr>
+              <td class="strong nowrap cell-title">{{ teacher.fullName }}</td>
+              <td class="muted nowrap" data-label="Email">{{ teacher.email }}</td>
+              <td class="cell-block" data-label="Modules">
+                <div class="flex flex-col gap-0.5 text-xs muted">
+                  @for (module of teacher.modules; track module.id) {
+                    <span>{{ module.name }}</span>
+                  }
+                  @if (teacher.modules.length === 0) {
+                    <span>None</span>
+                  }
+                </div>
+              </td>
+              <td class="cell-actions">
+                <div class="table-actions">
+                  <button type="button" class="icon-button"
+                          [attr.aria-label]="'Edit ' + teacher.fullName"
+                          [title]="'Edit ' + teacher.fullName"
+                          (click)="openEdit(teacher)">
+                    <span class="material-icons-outlined icon" aria-hidden="true">edit</span>
+                  </button>
+                  <button type="button" class="icon-button icon-button--danger"
+                          [attr.aria-label]="'Delete ' + teacher.fullName"
+                          [title]="'Delete ' + teacher.fullName"
+                          (click)="pendingDelete.set(teacher)">
+                    <span class="material-icons-outlined icon" aria-hidden="true">delete_outline</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>
+
+@if (formOpen()) {
+  <app-modal [title]="editing() ? 'Edit teacher' : 'Add teacher'" [wide]="true" (closed)="closeForm()">
+    <form #teacherForm="ngForm" (ngSubmit)="save(teacherForm)">
+      <div class="grid gap-x-8 sm:grid-cols-2">
+        <div class="field">
+          <label class="label" for="fullName">Full name</label>
+          <input id="fullName" name="fullName" class="input" [(ngModel)]="form.fullName"
+                 required placeholder="Salma Benjelloun">
+        </div>
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input id="email" name="email" type="email" class="input" [(ngModel)]="form.email"
+                 required email placeholder="you@school.ma">
+        </div>
+      </div>
+      <div class="field">
+        <label class="label" for="password">Password</label>
+        <input id="password" name="password" type="password" class="input"
+               [(ngModel)]="form.password" [required]="!editing()"
+               [placeholder]="editing() ? 'Leave blank to keep current password' : '••••••••'">
+      </div>
+      <div class="field">
+        <span class="label">Modules</span>
+        <div class="checklist">
+          @if (loading()) {
+            <p class="loading mt-0">
+              <span class="material-icons-outlined icon" aria-hidden="true">progress_activity</span>
+              Loading
+            </p>
+          } @else if (moduleGroups().length === 0) {
+            <p class="muted text-sm">No modules</p>
+          } @else {
+            @for (group of moduleGroups(); track group.filiere.id) {
+              <div>
+                <p class="checklist__group-title">{{ group.filiere.name }}</p>
+                @for (year of years; track year) {
+                  @if (modulesForYear(group, year).length > 0) {
+                    <p class="checklist__year">Year {{ year }}</p>
+                    <div class="checklist__items">
+                      @for (module of modulesForYear(group, year); track module.id) {
+                        <label class="check">
+                          <input type="checkbox"
+                                 [checked]="selectedIds().has(module.id)"
+                                 (change)="toggleModule(module.id)">
+                          <span>{{ module.name }}</span>
+                        </label>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+          }
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="button button--outline" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="button"
+                [disabled]="teacherForm.invalid || selectedIds().size === 0 || saving()">
+          <span class="material-icons-outlined icon" aria-hidden="true">check</span>
+          {{ saving() ? 'Saving…' : 'Save teacher' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (pendingDelete(); as teacher) {
+  <app-confirm
+    title="Delete teacher?"
+    [message]="'Delete ' + teacher.fullName + '? Their account and module assignments will be removed.'"
+    confirmLabel="Delete teacher"
+    [danger]="true"
+    (confirmed)="confirmDelete()"
+    (cancelled)="pendingDelete.set(null)" />
+}

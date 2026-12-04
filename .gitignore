@@ -1,0 +1,11 @@
+# Dependencies and build outputs
+**/node_modules/
+**/dist/
+**/.angular/
+**/build/
+**/.gradle/
+**/bin/
+**/out/
+**/.idea/
+*.log
+.DS_Store

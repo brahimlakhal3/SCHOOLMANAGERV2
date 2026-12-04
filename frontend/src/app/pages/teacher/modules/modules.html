@@ -1,0 +1,51 @@
+<main class="page">
+  <div class="page-head">
+    <div class="page-head__main">
+      <h1>My modules</h1>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="loading">
+      <span class="material-icons-outlined icon" aria-hidden="true">progress_activity</span>
+      Loading
+    </p>
+  } @else if (modules().length === 0) {
+    <div class="empty">
+      <span class="material-icons-outlined empty__icon" aria-hidden="true">menu_book</span>
+      <p class="empty__title">No modules</p>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Module</th>
+            <th scope="col">Filière</th>
+            <th scope="col">Year</th>
+            <th scope="col" aria-label="Actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (module of modules(); track module.id) {
+            <tr>
+              <td class="strong cell-title">{{ module.name }}</td>
+              <td class="muted nowrap" data-label="Filière">{{ module.filiereName }}</td>
+              <td class="nowrap" data-label="Year">Year {{ module.year }}</td>
+              <td class="cell-actions">
+                <div class="table-actions">
+                  <a class="icon-button"
+                     [routerLink]="['/teacher/modules', module.id]"
+                     [attr.aria-label]="'Open grade book for ' + module.name"
+                     [title]="'Open grade book for ' + module.name">
+                    <span class="material-icons-outlined icon" aria-hidden="true">arrow_forward</span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>

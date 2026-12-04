@@ -1,0 +1,67 @@
+<main class="page">
+  <a class="back-link" routerLink="/teacher/modules">
+    <span class="material-icons-outlined icon" aria-hidden="true">arrow_back</span>
+    My modules
+  </a>
+
+  @if (loading()) {
+    <p class="loading">
+      <span class="material-icons-outlined icon" aria-hidden="true">progress_activity</span>
+      Loading
+    </p>
+  } @else if (!module()) {
+    <div class="empty">
+      <span class="material-icons-outlined empty__icon" aria-hidden="true">search_off</span>
+      <p class="empty__title">Module unavailable</p>
+    </div>
+  } @else {
+    <div class="page-head mt-8">
+      <div class="page-head__main">
+        <h1>{{ module()!.name }}</h1>
+      </div>
+    </div>
+
+    @if (students().length === 0) {
+      <div class="empty">
+        <span class="material-icons-outlined empty__icon" aria-hidden="true">group_off</span>
+        <p class="empty__title">No students</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Email</th>
+              <th scope="col">Grade / 20</th>
+              <th scope="col" aria-label="Actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (student of students(); track student.studentId) {
+              <tr>
+                <td class="strong nowrap cell-title">{{ student.fullName }}</td>
+                <td class="muted nowrap" data-label="Email">{{ student.email }}</td>
+                <td data-label="Grade / 20">
+                  <input type="number" min="0" max="20" step="0.25" class="input input--grade"
+                         [class.input--invalid]="grades()[student.studentId] !== null && !isValid(grades()[student.studentId])"
+                         [value]="grades()[student.studentId] ?? ''"
+                         [attr.aria-label]="'Grade for ' + student.fullName"
+                         (input)="onGradeInput(student.studentId, $event)">
+                </td>
+                <td class="cell-actions">
+                  <button type="button" class="button button--small"
+                          [disabled]="!isValid(grades()[student.studentId]) || savingId() !== null"
+                          (click)="save(student)">
+                    <span class="material-icons-outlined icon" aria-hidden="true">save</span>
+                    {{ savingId() === student.studentId ? 'Saving…' : 'Save' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</main>

@@ -1,0 +1,49 @@
+@if (auth.user(); as user) {
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a [routerLink]="homeFor(user.role)" class="brand site-header__brand">
+        <span class="brand__name">ENSA FÈS</span>
+      </a>
+
+      <nav class="site-header__nav" aria-label="Main navigation">
+        @if (user.role === 'ADMIN') {
+          <a routerLink="/admin/students" routerLinkActive="active"
+             ariaCurrentWhenActive="page" class="navlink">
+            Students
+          </a>
+          <a routerLink="/admin/teachers" routerLinkActive="active"
+             ariaCurrentWhenActive="page" class="navlink">
+            Teachers
+          </a>
+          <a routerLink="/admin/year" routerLinkActive="active"
+             ariaCurrentWhenActive="page" class="navlink">
+            End of year
+          </a>
+        }
+        @if (user.role === 'TEACHER') {
+          <a routerLink="/teacher/modules" routerLinkActive="active"
+             ariaCurrentWhenActive="page" class="navlink">
+            My modules
+          </a>
+        }
+        @if (user.role === 'STUDENT') {
+          <a routerLink="/student" routerLinkActive="active"
+             ariaCurrentWhenActive="page" class="navlink">
+            My grades
+          </a>
+        }
+      </nav>
+
+      <div class="site-header__meta">
+        <p class="user-name">{{ user.fullName }}</p>
+        <button type="button" class="button button--outline button--small" (click)="logout()">
+          <span class="material-icons-outlined icon" aria-hidden="true">logout</span>
+          Log out
+        </button>
+      </div>
+    </div>
+  </header>
+}
+
+<router-outlet />
+<app-toast />

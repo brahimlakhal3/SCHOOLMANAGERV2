@@ -1,0 +1,83 @@
+<main class="page">
+  @if (loading()) {
+    <p class="loading">
+      <span class="material-icons-outlined icon" aria-hidden="true">progress_activity</span>
+      Loading
+    </p>
+  } @else if (profile(); as student) {
+    <div class="page-head">
+      <div class="page-head__main">
+        <h1>{{ student.fullName }}</h1>
+      </div>
+      <div class="page-head__aside">
+        @if (student.status === 'GRADUATED') {
+          <span class="badge badge--muted">Graduated</span>
+        } @else {
+          <span class="badge badge--pass">Active</span>
+        }
+      </div>
+    </div>
+
+    @if (student.status === 'GRADUATED') {
+      <div class="notice">
+        <span class="material-icons-outlined notice__icon" aria-hidden="true">school</span>
+        <p class="notice__title">You have graduated from ENSA Fès.</p>
+      </div>
+    }
+
+    <div class="split">
+      <aside class="split__aside">
+        <div class="stat-list">
+          <div class="stat">
+            <p class="stat__label">Year average</p>
+            <p class="stat__value">{{ formatAverage(grades()?.average ?? null) }}</p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Academic year</p>
+            <p class="stat__value">{{ grades()?.academicYear || '—' }}</p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Filière</p>
+            <p class="stat__value text-lg">{{ student.filiereName }}</p>
+          </div>
+        </div>
+      </aside>
+
+      <section class="split__main" aria-label="Grades by module">
+        <div class="table-wrap mt-0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Module</th>
+                <th scope="col">Year</th>
+                <th scope="col">Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (module of grades()?.modules ?? []; track module.moduleId) {
+                <tr>
+                  <td class="strong cell-title">{{ module.moduleName }}</td>
+                  <td class="nowrap" data-label="Year">Year {{ module.year }}</td>
+                  <td data-label="Grade">
+                    @if (module.grade === null) {
+                      <span class="badge badge--muted">Not graded</span>
+                    } @else if (module.grade >= 10) {
+                      <span class="badge badge--pass tnum">{{ formatGrade(module.grade) }} / 20</span>
+                    } @else {
+                      <span class="badge badge--fail tnum">{{ formatGrade(module.grade) }} / 20</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <div class="empty">
+      <span class="material-icons-outlined empty__icon" aria-hidden="true">person_off</span>
+      <p class="empty__title">Profile unavailable</p>
+    </div>
+  }
+</main>

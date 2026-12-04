@@ -1,0 +1,92 @@
+<main class="page">
+  <div class="page-head">
+    <div class="page-head__main">
+      <h1>End of year</h1>
+    </div>
+    <div class="page-head__aside">
+      <button type="button" class="button"
+              [disabled]="loading() || students().length === 0"
+              (click)="confirmOpen.set(true)">
+        <span class="material-icons-outlined icon" aria-hidden="true">event_repeat</span>
+        Start new year
+      </button>
+    </div>
+  </div>
+
+  @if (lastStart(); as result) {
+    <div class="notice" role="status">
+      <span class="material-icons-outlined notice__icon" aria-hidden="true">check_circle</span>
+      <p class="notice__title">{{ result.closedYear }} → {{ result.newYear }}</p>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="loading">
+      <span class="material-icons-outlined icon" aria-hidden="true">progress_activity</span>
+      Loading
+    </p>
+  } @else if (students().length === 0) {
+    <div class="empty">
+      <span class="material-icons-outlined empty__icon" aria-hidden="true">event_busy</span>
+      <p class="empty__title">No active students</p>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Student</th>
+            <th scope="col">Filière</th>
+            <th scope="col">Year</th>
+            <th scope="col">Average</th>
+            <th scope="col">Grades</th>
+            <th scope="col">Result</th>
+            <th scope="col" aria-label="Actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (student of students(); track student.studentId) {
+            <tr>
+              <td class="strong nowrap cell-title">{{ student.fullName }}</td>
+              <td class="muted nowrap" data-label="Filière">{{ student.filiereName }}</td>
+              <td class="nowrap" data-label="Year">Year {{ student.currentYear }} / 5</td>
+              <td class="nowrap tnum" data-label="Average">{{ formatAverage(student.average) }}</td>
+              <td class="muted nowrap tnum" data-label="Grades">{{ student.gradesEntered }}/4</td>
+              <td data-label="Result">
+                <span class="cell-value">
+                  @if (student.result === 'PASSED') {
+                    <span class="badge badge--pass">Passed</span>
+                    @if (student.forcedPass) {
+                      <span class="badge badge--forced">Forced</span>
+                    }
+                  } @else {
+                    <span class="badge badge--fail">Failed</span>
+                  }
+                </span>
+              </td>
+              <td class="cell-actions" [class.cell-actions--empty]="student.result !== 'FAILED'">
+                @if (student.result === 'FAILED') {
+                  <button type="button" class="button button--outline button--small"
+                          [disabled]="forcingId() !== null"
+                          (click)="forcePass(student)">
+                    <span class="material-icons-outlined icon" aria-hidden="true">trending_up</span>
+                    {{ forcingId() === student.studentId ? 'Forcing…' : 'Force pass' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>
+
+@if (confirmOpen()) {
+  <app-confirm
+    title="Start a new academic year?"
+    [message]="confirmMessage()"
+    confirmLabel="Start new year"
+    (confirmed)="startNewYear()"
+    (cancelled)="confirmOpen.set(false)" />
+}

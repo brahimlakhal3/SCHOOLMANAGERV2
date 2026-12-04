@@ -1,0 +1,34 @@
+<main class="login">
+  <section class="login__intro" aria-label="ENSA Fès">
+    <h1>ENSA Fès.</h1>
+  </section>
+
+  <section class="login__form">
+    <div class="login__form-inner">
+      <div class="login__mobile-brand">
+        <div class="brand">
+          <span class="brand__name">ENSA FÈS</span>
+        </div>
+      </div>
+
+      <h2>Sign in</h2>
+
+      <form class="mt-8" #form="ngForm" (ngSubmit)="submit(form)">
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input id="email" name="email" type="email" class="input" placeholder="you@school.ma"
+                 [(ngModel)]="email" required email autocomplete="username">
+        </div>
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <input id="password" name="password" type="password" class="input" placeholder="••••••••"
+                 [(ngModel)]="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="button w-full" [disabled]="form.invalid || loading()">
+          <span class="material-icons-outlined icon" aria-hidden="true">login</span>
+          {{ loading() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+    </div>
+  </section>
+</main>

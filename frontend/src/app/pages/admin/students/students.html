@@ -1,0 +1,142 @@
+<main class="page">
+  <div class="page-head">
+    <div class="page-head__main">
+      <h1>Students</h1>
+    </div>
+    <div class="page-head__aside">
+      <button type="button" class="button" (click)="openCreate()">
+        <span class="material-icons-outlined icon" aria-hidden="true">add</span>
+        Add student
+      </button>
+    </div>
+  </div>
+
+  <div class="split">
+    <aside class="split__aside">
+      <p class="section-label">Filter by filière</p>
+      <div class="filter-list mt-3">
+        <button type="button" class="filter" [class.is-active]="activeFiliere() === 'all'"
+                (click)="activeFiliere.set('all')">
+          <span>All students</span>
+        </button>
+        @for (filiere of filieres(); track filiere.id) {
+          <button type="button" class="filter"
+                  [class.is-active]="activeFiliere() === filiere.id"
+                  (click)="activeFiliere.set(filiere.id)">
+            <span>{{ filiere.name }}</span>
+          </button>
+        }
+      </div>
+    </aside>
+
+    <section class="split__main" aria-label="Student register">
+      @if (loading()) {
+        <p class="loading">
+          <span class="material-icons-outlined icon" aria-hidden="true">progress_activity</span>
+          Loading
+        </p>
+      } @else if (filteredStudents().length === 0) {
+        <div class="empty">
+          <span class="material-icons-outlined empty__icon" aria-hidden="true">group_off</span>
+          <p class="empty__title">No students</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Filière</th>
+                <th scope="col">Year</th>
+                <th scope="col">Status</th>
+                <th scope="col" aria-label="Actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (student of filteredStudents(); track student.id) {
+                <tr>
+                  <td class="strong nowrap cell-title">{{ student.fullName }}</td>
+                  <td class="muted nowrap" data-label="Filière">{{ student.filiereName }}</td>
+                  <td class="nowrap" data-label="Year">Year {{ student.currentYear }} / 5</td>
+                  <td data-label="Status">
+                    @if (student.status === 'ACTIVE') {
+                      <span class="badge badge--pass">Active</span>
+                    } @else {
+                      <span class="badge badge--muted">Graduated</span>
+                    }
+                  </td>
+                  <td class="cell-actions">
+                    <div class="table-actions">
+                      <button type="button" class="icon-button"
+                              [attr.aria-label]="'Edit ' + student.fullName"
+                              [title]="'Edit ' + student.fullName"
+                              (click)="openEdit(student)">
+                        <span class="material-icons-outlined icon" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="icon-button icon-button--danger"
+                              [attr.aria-label]="'Delete ' + student.fullName"
+                              [title]="'Delete ' + student.fullName"
+                              (click)="pendingDelete.set(student)">
+                        <span class="material-icons-outlined icon" aria-hidden="true">delete_outline</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</main>
+
+@if (formOpen()) {
+  <app-modal [title]="editing() ? 'Edit student' : 'Add student'" (closed)="closeForm()">
+    <form #studentForm="ngForm" (ngSubmit)="save(studentForm)">
+      <div class="field">
+        <label class="label" for="fullName">Full name</label>
+        <input id="fullName" name="fullName" class="input" [(ngModel)]="form.fullName"
+               required placeholder="Youssef Alaoui">
+      </div>
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input id="email" name="email" type="email" class="input" [(ngModel)]="form.email"
+               required email placeholder="you@school.ma">
+      </div>
+      <div class="field">
+        <label class="label" for="password">Password</label>
+        <input id="password" name="password" type="password" class="input"
+               [(ngModel)]="form.password" [required]="!editing()"
+               [placeholder]="editing() ? 'Leave blank to keep current password' : '••••••••'">
+      </div>
+      <div class="field">
+        <label class="label" for="filiere">Filière</label>
+        <select id="filiere" name="filiereId" class="select" [(ngModel)]="form.filiereId" required>
+          <option [ngValue]="null" disabled>Choose a filière</option>
+          @for (filiere of filieres(); track filiere.id) {
+            <option [ngValue]="filiere.id">{{ filiere.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="button button--outline" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="button"
+                [disabled]="studentForm.invalid || form.filiereId === null || saving()">
+          <span class="material-icons-outlined icon" aria-hidden="true">check</span>
+          {{ saving() ? 'Saving…' : 'Save student' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (pendingDelete(); as student) {
+  <app-confirm
+    title="Delete student?"
+    [message]="'Delete ' + student.fullName + '? Their grades will also be removed.'"
+    confirmLabel="Delete student"
+    [danger]="true"
+    (confirmed)="confirmDelete()"
+    (cancelled)="pendingDelete.set(null)" />
+}
